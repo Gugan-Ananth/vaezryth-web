@@ -150,12 +150,12 @@ button:active {
   transform: scale(0.97);
 }
 button:focus-visible,
-input:focus-visible,
 textarea:focus-visible {
   outline: 3px solid #c96189;
   outline-offset: 4px;
 }
-.start {
+.start,
+.stop {
   position: relative;
   width: clamp(82px, 2.25em, 180px);
   aspect-ratio: 2.45;
@@ -215,6 +215,26 @@ textarea {
   padding: 14px;
   font-size: 22px;
 }
+.task-dialog h2 {
+  font-family: var(--zeyada), cursive;
+  font-size: clamp(28px, 8.3vw, 42px);
+  margin: 12px 0 18px;
+}
+.task-dialog input {
+  font-family: var(--spectral), serif;
+  font-size: 18px;
+}
+.task-dialog input:focus {
+  border-color: #c96189;
+  outline: none;
+}
+.task-dialog input::placeholder {
+  color: #796973;
+}
+.task-dialog .start {
+  width: 108px;
+  margin-top: 24px;
+}
 @media (max-aspect-ratio: 1/1), (max-width: 700px) and (orientation: portrait) {
   .tree {
     background-size: auto 100%;
@@ -269,3 +289,285 @@ textarea {
   }
 }
 
+.stop {
+  background: url(/end.webp) center 52% / 118% auto no-repeat;
+  aspect-ratio: 2.65;
+  box-shadow: 0 4px 10px #b3537233;
+  width: clamp(108px, 11vw, 184px);
+  margin: 0.36em 0 0 auto;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  --scene: url(/beach.webp);
+  background:
+    radial-gradient(
+      ellipse 45% 46% at 70% 53%,
+      #fffffff5 10%,
+      #ffffffc9 55%,
+      transparent
+    ),
+    linear-gradient(white, #ffffffb0 17%, #ffffff20 43%, #ffffff45),
+    var(--scene) center / cover no-repeat;
+}
+.studying header {
+  left: clamp(12px, 2vw, 20px);
+  right: auto;
+}
+.studying .clock {
+  transform: translateX(max(-36px, -9vw));
+}
+.studying .companion {
+  left: 0;
+  right: auto;
+  width: min(44vw, 85svh);
+  height: auto;
+  /* Keep the desktop at the bottom of the frame. */
+  clip-path: inset(0 0 48.5%);
+  transform: translateY(48.5%);
+}
+.studying section {
+  width: 50vw;
+  justify-self: end;
+  margin-right: 5vw;
+}
+.encouragement {
+  width: 100%;
+  font-size: min(4.5vw, 8svh);
+  line-height: 1.18;
+}
+.encouragement span {
+  display: block;
+  text-wrap: balance;
+}
+.encouragement .prompt {
+  color: #ab3767;
+  margin-bottom: 0.32em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .scenery {
+    background:
+      linear-gradient(white, #ffffffe8 26%, #ffffffcf 52%, transparent 82%),
+      var(--scene) center / cover no-repeat;
+  }
+  .studying .companion {
+    width: min(82vw, 37svh);
+  }
+  .studying section {
+    width: 88vw;
+    padding: 23svh 0 38svh;
+  }
+  .encouragement {
+    font-size: min(8vw, 5svh);
+  }
+  .stop {
+    margin-top: 2svh;
+  }
+}
+
+.scenery[data-scene="Sakura"] {
+  --scene: url(/sakura.webp);
+  background-position: left center;
+}
+.scenery[data-scene="Snow"] {
+  --scene: url(/snow.webp);
+}
+.scenery[data-scene="Rain"] {
+  --scene: url(/rain.webp);
+}
+.ambience {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  gap: 12px;
+  mix-blend-mode: multiply;
+}
+.ambience button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.cloud {
+  background: url(/cloud.jpg) center / 33px no-repeat;
+}
+.music {
+  background: url(/music.webp) center / 48px no-repeat;
+}
+.music[aria-pressed="false"]:after {
+  content: "";
+  position: absolute;
+  height: 30px;
+  width: 2px;
+  left: 21px;
+  top: 7px;
+  transform: rotate(-43deg);
+  border-radius: 2px;
+  background: #342c31;
+  box-shadow: 0 0 0 1.5px white;
+}
+.music-control {
+  position: relative;
+  display: flex;
+}
+.volume {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding: 2px 10px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 2px 12px #56234020;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+.music-control:hover .volume,
+.music-control:has(:focus-visible, :active) .volume {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .music-control:focus-within .volume {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.volume span {
+  width: 16px;
+  text-align: center;
+}
+.volume input {
+  width: 112px;
+  height: 36px;
+  accent-color: #c96189;
+  cursor: pointer;
+}
+.ambience [role="alert"] {
+  position: absolute;
+  top: calc(100% + 46px);
+  width: max-content;
+  right: 0;
+  background: white;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .ambience {
+    top: 5px;
+    right: 6px;
+    gap: 6px;
+  }
+  .volume input {
+    width: 82px;
+  }
+  .studying .clock {
+    top: max(56px, 9svh);
+  }
+}
+
+.weather {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 35% 36% at 70% 54%, #0003, black);
+}
+.weather i {
+  position: absolute;
+  top: -32px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: white;
+  animation: snowfall linear infinite;
+  box-shadow: 0 0 5px #aac7dfaa;
+}
+.weather[data-effect="Snow"] i:nth-child(3n) {
+  filter: blur(1.2px);
+}
+@keyframes snowfall {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(4vw, 27svh);
+  }
+  50% {
+    transform: translate(1vw, 54svh);
+  }
+  75% {
+    transform: translate(5vw, 81svh);
+  }
+  100% {
+    transform: translate(2vw, calc(100svh + 80px));
+  }
+}
+.weather[data-effect="Rain"] i {
+  aspect-ratio: 1/1.7;
+  border-radius: 60% 60% 50% 50% / 80% 80% 35% 35%;
+  background: linear-gradient(105deg, #fff, #bbdeef77 46%, #759db677);
+  box-shadow:
+    inset 1px -1px 1px #fff9,
+    0 1px 2px #32546642;
+  animation-name: rainfall;
+}
+.weather[data-effect="Rain"] i:before {
+  content: "";
+  position: absolute;
+  bottom: 70%;
+  left: 35%;
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(transparent, #fff9);
+}
+@keyframes rainfall {
+  from {
+    transform: rotate(7deg);
+  }
+  to {
+    transform: translate(-12svh, calc(100svh + 72px)) rotate(7deg);
+  }
+}
+.weather[data-effect="Beach"] i {
+  background: #ffffff99;
+  border: 1px solid white;
+  box-shadow:
+    6px 4px 1px -2px #fff,
+    -7px 1px 2px -1px #ffffffd9,
+    10px -5px 2px -2px white,
+    0 0 7px 2px #ffffffbb;
+  animation-name: foam;
+  animation-timing-function: ease-in-out;
+}
+@keyframes foam {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(-3vw, 1.5vh) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-1vw, -2vh) scale(0.65);
+    opacity: 0;
+  }
+}
+@media (max-width: 600px) {
+  .weather i:nth-child(even) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather {
+    display: none;
+  }
+}

@@ -16,6 +16,13 @@ const greeting = localFont({
   variable: "--zeyada",
 });
 
+const spectral = localFont({
+  src: "./spectral.woff2",
+  weight: "400",
+  variable: "--spectral",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Study Hall | Vaezryth",
   description: "Start a focus session and leave yourself a note for next time.",
@@ -26,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bebas.className} ${script.variable} ${greeting.variable}`}
+      className={`${bebas.className} ${script.variable} ${greeting.variable} ${spectral.variable}`}
     >
       <body>{children}</body>
     </html>

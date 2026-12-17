@@ -1,5 +1,6 @@
 "use client";
 
+import Ambience from "./ambience";
 import { useEffect, useRef, useState } from "react";
 
 type Session = { title: string; start: number; end?: number; note?: string };
@@ -43,24 +44,35 @@ function Petals() {
   );
 }
 
-function Companion() {
+const messages = [
+  {
+    headline: "You are doing great! Keep going!!",
+    body: "Believe yourself and believe in the process!",
+  },
+];
+const messageDuration = 30000;
+
+function Companion({ studying }: { studying: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
+  const clip = studying ? "study" : "wave";
   useEffect(() => {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // The poster remains visible if autoplay is unavailable.
       video.current?.play().catch(() => {});
     }
-  }, []);
+  }, [studying]);
 
   return (
     <video
+      key={clip}
       className="companion"
       aria-hidden="true"
       ref={video}
       muted
       playsInline
-      poster="/wave.webp"
-      src="/wave.webm"
+      loop={studying}
+      poster={`/${clip}.webp`}
+      src={`/${clip}.webm`}
       preload="none"
     />
   );
@@ -74,7 +86,10 @@ export default function Home() {
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const latest = rows[0];
-  const working = latest && !latest.end;
+  const working = Boolean(latest && !latest.end);
+  const elapsed = working && now ? Math.max(0, now - latest.start) : 0;
+  const message =
+    messages[Math.floor(elapsed / messageDuration) % messages.length];
 
   useEffect(() => {
     function load() {
@@ -127,11 +142,19 @@ export default function Home() {
       show("Note");
   }
   return (
-    <main>
-      <div className="tree" aria-hidden="true" />
-      <Petals />
+    <main className={working ? "studying" : undefined}>
+      {working ? (
+        <Ambience>
+          <Petals />
+        </Ambience>
+      ) : (
+        <>
+          <div className="tree" aria-hidden="true" />
+          <Petals />
+        </>
+      )}
       <header>Vaezryth</header>
-      <Companion />
+      {now && <Companion studying={working} />}
 
       <div className="clock">
         {now && (
@@ -142,22 +165,24 @@ export default function Home() {
         )}
       </div>
       <section>
-        {latest && (
-          <div className="eyebrow">
-            {working ? "In session" : "Last session"}
+        {working ? (
+          <div className="greeting encouragement">
+            <h1>
+              <span className="prompt">{message.headline}</span>{" "}
+              <span>{message.body}</span>
+            </h1>
+            <button className="stop" onClick={act} aria-label="End session" />
           </div>
-        )}
-        {latest ? (
+        ) : latest ? (
           <>
+            <div className="eyebrow">Last session</div>
             <h1>{latest.title}</h1>
-            {!working && preview && latest.note && <p>{latest.note}</p>}
+            {preview && latest.note && <p>{latest.note}</p>}
             <div className="actions">
               <button className="primary" onClick={act}>
-                {working ? "Stop" : "Continue"}
+                Continue
               </button>
-              {!working && (
-                <button onClick={() => show("Start")}>New task</button>
-              )}
+              <button onClick={() => show("Start")}>New task</button>
             </div>
           </>
         ) : (
@@ -177,10 +202,11 @@ export default function Home() {
               />
             </div>
           </div>
-        )}{" "}
+        )}
         {error && !panel && <p role="alert">{error}</p>}
       </section>
       <dialog
+        className={panel === "Start" ? "task-dialog" : undefined}
         onClose={() => setPanel(undefined)}
         ref={dialog}
         aria-labelledby="panel-title"
@@ -194,7 +220,7 @@ export default function Home() {
         </button>
         <h2 id="panel-title">
           {panel === "Start"
-            ? "What are you working on?"
+            ? "so, what you gonna do now?"
             : panel === "Note"
               ? "Leave a note for next time?"
               : panel}
@@ -218,7 +244,7 @@ export default function Home() {
                 pattern=".*\S.*"
                 maxLength={120}
                 aria-label="Task"
-                placeholder="Review conditional probability"
+                placeholder="chapter 4, human anatomy"
               />
             ) : (
               <textarea
@@ -228,16 +254,16 @@ export default function Home() {
                 placeholder="Where should you pick up?"
               />
             )}
-            <div className="actions">
-              <button className="primary">
-                {panel === "Start" ? "Start working" : "Save & finish"}
-              </button>
-              {panel === "Note" && (
+            {panel === "Start" ? (
+              <button type="submit" className="start" aria-label="Start" />
+            ) : (
+              <div className="actions">
+                <button className="primary">Save & finish</button>
                 <button type="button" onClick={() => dialog.current?.close()}>
                   Skip
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </form>
         )}
         {error && <p role="alert">{error}</p>}
